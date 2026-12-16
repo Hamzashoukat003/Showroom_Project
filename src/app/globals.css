@@ -34,7 +34,7 @@
     border-color: var(--color-line);
   }
   html {
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 7rem;
   }
   body {
     background: var(--color-ivory);
@@ -93,13 +93,34 @@
   }
 }
 
-/* Hero on phones: three cars take turns, five seconds each. */
-@keyframes hero-turn {
-  0%, 36%, 100% {
-    opacity: 0;
+/* Soft gold glow on bold text. */
+@utility text-glow {
+  text-shadow:
+    0 0 18px color-mix(in oklab, var(--color-gold) 45%, transparent),
+    0 0 2px color-mix(in oklab, var(--color-ivory) 40%, transparent);
+}
+@utility text-glow-gold {
+  color: var(--color-gold);
+  text-shadow: 0 0 14px color-mix(in oklab, var(--color-gold) 70%, transparent);
+}
+
+/* The strip above the header: the text moves slowly from right to left, and stops under the pointer. */
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
   }
-  3%, 33% {
-    opacity: 1;
+}
+@utility ticker-track {
+  animation: ticker 38s linear infinite;
+  .ticker:hover & {
+    animation-play-state: paused;
+  }
+}
+
+/* The gold line under the header breathes. */
+@keyframes glow-line {
+  50% {
+    opacity: 0.45;
   }
 }
 

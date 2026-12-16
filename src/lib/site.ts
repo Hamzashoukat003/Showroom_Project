@@ -21,7 +21,8 @@ const defaults = {
 };
 export type Site = typeof defaults;
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+/** On Vercel, without an address of its own yet, the deployment's own vercel.app address is used. */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 /** Sample stock shows a notice and is kept out of search engines. */
 export const usingSampleData = !isLive;
 

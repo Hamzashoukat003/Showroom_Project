@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import { PageHeading } from "@/components/site/sections";
 import credits from "../../../../public/sample/credits.json";
 
-/** The three cars in the home page banner. Number plates and stickers are blurred. */
+/** The car in the home page banner, cut out of its photo. */
 const HERO = [
-  { title: "Hyundai Elantra, home page banner", page: "https://www.pexels.com/photo/red-hyundai-elantra-parked-on-urban-street-36958891/", creator: "Critical Smith", license: "Pexels License" },
   { title: "Honda Civic, home page banner", page: "https://unsplash.com/photos/black-honda-civic-si-parked-zE2VGbJSYns", creator: "Harrison Fitts", license: "Unsplash License" },
-  { title: "Toyota Corolla, home page banner", page: "https://www.pexels.com/photo/white-toyota-corolla-on-beachfront-37620310/", creator: "Mumtaz Niazi", license: "Pexels License" },
 ];
 
 export const metadata: Metadata = { title: "Photo credits", robots: { index: false } };

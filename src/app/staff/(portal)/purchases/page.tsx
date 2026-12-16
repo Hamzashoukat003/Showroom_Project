@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Purchases" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const TABS: Record<string, string> = { active: "In stock", sold: "Sold", archived: "Archived" };
 
-/** Every car the showroom bought, with what it cost. Read from the cars themselves: AUTONEX has no separate purchase record. */
+/** Every car the showroom bought, with what it cost. Read from the cars themselves: there is no separate purchase record. */
 export default async function PurchasesPage({ searchParams }: Props) {
   const raw = await searchParams;
   const text = (k: string) => (typeof raw[k] === "string" ? raw[k] : "");

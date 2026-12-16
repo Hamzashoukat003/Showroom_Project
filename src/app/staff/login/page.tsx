@@ -23,7 +23,7 @@ export default function LoginPage({ searchParams }: Props) {
           <Form searchParams={searchParams} />
         </Suspense>
       ) : (
-        <p className="rounded-md bg-warn-soft px-3 py-2.5 text-sm font-medium text-gold-deep">The staff area is not connected yet. This site needs the showroom system and Supabase sign-in settings described in the README.</p>
+        <p className="rounded-md bg-warn-soft px-3 py-2.5 text-sm font-medium text-gold-deep">The staff area is not connected yet. This site needs its database and Supabase sign-in settings, described in docs/LAUNCH.md.</p>
       )}
     </AuthCard>
   );

@@ -21,15 +21,37 @@ export function Header({ name, logo, hasFeatured, phone, chat }: { name: string;
   const tel = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : null;
   const nav = NAV.filter(([, href]) => href !== "/featured" || hasFeatured);
   const [open, setOpen] = useState(false);
+  const notes = [
+    "Panel-by-panel inspection reports",
+    "Clear prices on every car",
+    phone ? `Call or WhatsApp ${phone}` : null,
+    "Sell your car to us",
+    "Open to visit before you buy",
+  ].filter(Boolean) as string[];
   return (
-    <header className="on-dark sticky top-0 z-40 border-b border-ivory/10 bg-ink text-ivory">
+    <header className="on-dark sticky top-0 z-40 bg-ink text-ivory">
+      {/* Moving strip. Shown twice so the loop has no gap; the copy is hidden from screen readers. */}
+      <div className="ticker overflow-hidden border-b border-gold/15 bg-[linear-gradient(90deg,var(--color-ink),var(--color-ink-2),var(--color-ink))]">
+        <div className="ticker-track flex w-max">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
+              {notes.map((n) => (
+                <li key={n} className="flex items-center gap-3 px-5 py-1.5 text-xs font-bold tracking-wide text-ivory/90 uppercase sm:text-[0.8rem]">
+                  <span aria-hidden className="size-1.5 rounded-full bg-gold shadow-[0_0_8px_var(--color-gold)]" />
+                  {n}
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
       <div className="shell flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="text-xl font-extrabold tracking-[-0.04em]">
+        <Link href="/" className="text-xl font-extrabold tracking-[-0.04em] text-glow">
           <Brand name={name} logo={logo} />
         </Link>
         <nav aria-label="Main" className="hidden items-center lg:flex">
           {nav.slice(1).map(([label, href]) => (
-            <Link key={href} href={href} className="px-3.5 py-5 text-sm font-medium text-ivory/80 transition-colors hover:text-gold">
+            <Link key={href} href={href} className="px-3.5 py-5 text-sm font-bold text-ivory/90 transition-[color,text-shadow] hover:text-glow-gold">
               {label}
             </Link>
           ))}
@@ -62,6 +84,8 @@ export function Header({ name, logo, hasFeatured, phone, chat }: { name: string;
         </Sheet>
         </div>
       </div>
+      {/* Glowing gold line under the header. */}
+      <div aria-hidden className="h-px bg-[linear-gradient(90deg,transparent,var(--color-gold),transparent)] shadow-[0_0_12px_1px_var(--color-gold)] motion-safe:animate-[glow-line_4s_ease-in-out_infinite]" />
     </header>
   );
 }

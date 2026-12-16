@@ -47,7 +47,7 @@ export function VehicleView({ v, site, similar }: { v: Vehicle; site: Site; simi
         <div className="min-w-0">
           <Gallery images={v.images} name={name} />
         </div>
-        <aside className="lg:sticky lg:top-22">
+        <aside className="lg:sticky lg:top-28">
           <div className="flex flex-wrap gap-1.5">
             <VehicleBadges vehicle={v} />
           </div>
@@ -119,7 +119,7 @@ export function VehicleView({ v, site, similar }: { v: Vehicle; site: Site; simi
             )}
           </section>
         </div>
-        <section className="self-start rounded-lg bg-paper p-5 sm:p-6 lg:sticky lg:top-22 [&_form]:sm:grid-cols-1 [&_form>*]:sm:col-span-1">
+        <section className="self-start rounded-lg bg-paper p-5 sm:p-6 lg:sticky lg:top-28 [&_form]:sm:grid-cols-1 [&_form>*]:sm:col-span-1">
           <h2 className="mb-5 text-xl font-extrabold">Ask about this car</h2>
           <InquiryForm kind="vehicle" vehicle={`${name} (${v.ref})`} vehicleId={v.id} whatsapp={site.whatsapp} />
         </section>

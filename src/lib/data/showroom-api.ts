@@ -2,21 +2,19 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { BodyType, FuelType, Transmission, Vehicle } from "@/lib/types";
 import { toInspection } from "@/lib/inspection";
+import { serve } from "@/server/api";
 import { slugify } from "./filters";
 
 /*
- * The live showroom: the public API of the AUTONEX system that owns the Supabase database.
- * It returns public fields only (no costs, chassis or engine numbers, or internal notes),
- * and turns every inquiry into a customer and a lead. Called from the server only.
+ * The live showroom: GULF MOTORS' own database, read through this site's server code in src/server.
+ * Public calls return public fields only (no costs, chassis or engine numbers, or internal notes), and
+ * every inquiry becomes a customer and a lead. Called from the server only.
  */
 
-const base = process.env.SHOWROOM_API_URL?.replace(/\/$/, "");
-const domain = process.env.SHOWROOM_DOMAIN;
 const media = process.env.SHOWROOM_MEDIA_URL?.replace(/\/$/, "");
 
-/** Both are needed. Setting only one is a mistake, so it fails instead of quietly showing sample cars. */
-export const isLive = Boolean(base || domain);
-if (isLive && !(base && domain)) throw new Error("Set both SHOWROOM_API_URL and SHOWROOM_DOMAIN, or neither.");
+/** With no database configured the site runs on sample cars. */
+export const isLive = Boolean(process.env.DATABASE_URL);
 
 const NEW_FOR_DAYS = 10;
 /** Staff changes expire this tag, so the website follows at once. Changes made elsewhere show within minutes. */
@@ -63,15 +61,9 @@ type ApiSite = {
   } | null;
 };
 
-export async function showroomRequest(path: string, init?: RequestInit) {
-  return fetch(base + path, {
-    ...init,
-    // "use cache" below is the only cache. Without this, Next also keeps responses on disk between builds.
-    cache: "no-store",
-    // For an upload, fetch sets the multipart type and boundary itself.
-    headers: { ...(!(init?.body instanceof FormData) && { "content-type": "application/json" }), ...init?.headers, "x-tenant-host": domain! },
-    signal: AbortSignal.timeout(15_000),
-  });
+/** Answers in-process, in the shape of the API this site used to call. */
+export async function showroomRequest(path: string, init?: { method?: string; body?: BodyInit | null; headers?: HeadersInit }) {
+  return serve(path, init);
 }
 
 /** null for "no such thing"; any other failure throws, so an outage never looks like an empty showroom. */
@@ -82,7 +74,7 @@ async function get<T>(path: string): Promise<T | null> {
   return res.json() as Promise<T>;
 }
 
-const missingShowroom = () => new Error(`No active showroom is registered for ${domain}.`);
+const missingShowroom = () => new Error(`No active showroom is registered with the slug ${process.env.SHOWROOM_SLUG || "gulf-motors"}.`);
 export const mediaUrl = (path: string | null) => (path && media ? `${media}/${path}` : null);
 
 export async function fetchSite() {

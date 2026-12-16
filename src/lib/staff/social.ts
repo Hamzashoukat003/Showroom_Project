@@ -58,7 +58,7 @@ async function one<T>(id: string, path: string) {
 }
 
 /**
- * The API links to the car on the showroom's address as AUTONEX knows it. Posts should send buyers to this
+ * The server already links to this site; the swap stays as a guard so posts always send buyers to this
  * website, which opens /cars/<id> as well, so the address is swapped for this site's.
  */
 function ourLink<T extends { link: string }>(data: T, carId: string) {

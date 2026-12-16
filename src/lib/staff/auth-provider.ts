@@ -1,10 +1,14 @@
 /*
  * Sign-in runs on Supabase Auth, the login system the showroom database already uses. All calls are made
- * from the server with the publishable key; the browser never talks to Supabase and the service role key
- * is not used anywhere in this project.
+ * from the server with the publishable key; the browser never talks to Supabase. The secret key is used
+ * only by server code in src/server, for storage and staff invitations, and never reaches the browser.
  *
- * STAFF_LOCAL_LOGIN=1 uses the AUTONEX API's development login instead. It is ignored in production.
+ * STAFF_LOCAL_LOGIN=1 signs in against a practice database instead (src/server/local-auth.ts). It is
+ * ignored in production.
  */
+
+import { HttpException } from "@/server/http";
+import { localLogin as devLogin } from "@/server/local-auth";
 
 const url = process.env.SUPABASE_URL?.replace(/\/$/, "") ?? "";
 const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? "";
@@ -53,15 +57,11 @@ export async function signIn(email: string, password: string): Promise<Result<Se
 }
 
 async function signInLocally(email: string, password: string): Promise<Result<Session>> {
-  const res = await fetch(`${process.env.SHOWROOM_API_URL?.replace(/\/$/, "")}/auth/local/login`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, password }),
-    cache: "no-store",
-  }).catch(() => null);
-  if (!res || res.status >= 500 || res.status === 404) return { ok: false, reason: "unavailable" };
-  if (!res.ok) return { ok: false, reason: "invalid" };
-  return { ok: true, value: { access: ((await res.json()) as { accessToken: string }).accessToken } };
+  try {
+    return { ok: true, value: { access: await devLogin(email, password) } };
+  } catch (e) {
+    return { ok: false, reason: e instanceof HttpException && e.status === 401 ? "invalid" : "unavailable" };
+  }
 }
 
 /** null: the session is over. "unavailable": try again later, so keep the cookie. */
