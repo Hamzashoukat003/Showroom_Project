@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Design tokens. Gold is a fill or an on-charcoal colour; on ivory or white use gold-deep for text. */
+@theme {
+  --color-ink: #101820;
+  --color-ink-2: #1a242d;
+  --color-ink-3: #2a363f;
+  --color-gold: #d6a85c;
+  --color-gold-deep: #7a5720;
+  --color-ivory: #e9e5dc;
+  --color-paper: #f5f3ee;
+  --color-line: #d3cdc0;
+  --color-slate: #52636a;
+  --color-mist: #a9b4b8;
+  --color-danger: #a63a2b;
+  --color-danger-soft: #f6e3df;
+  --color-good: #2f6b4a;
+  --color-good-soft: #dfece4;
+  --color-warn-soft: #f5e8cf;
+  --color-chart-1: #b07a24;
+  --color-chart-2: #1f6fa3;
+
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+
+  --ease-drive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.022em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+@utility skeleton {
+  background: color-mix(in srgb, var(--color-slate) 16%, transparent);
+  border-radius: var(--radius-md);
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+@utility sheet-in {
+  animation: sheet-in 260ms var(--ease-drive);
+}
+
+/* Hero cars slide up into place. Transform only, so the photos show from the first paint. */
+@keyframes hero-rise {
+  from {
+    transform: translateY(3rem);
+  }
+}
+
+/* Hero on phones: three cars take turns, five seconds each. */
+@keyframes hero-turn {
+  0%, 36%, 100% {
+    opacity: 0;
+  }
+  3%, 33% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
