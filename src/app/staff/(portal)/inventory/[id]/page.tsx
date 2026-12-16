@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BackLink } from "@/components/admin/back-link";
 import { CarDocuments, CarPhotos } from "@/components/admin/car-media";
 import { CarStatusActions } from "@/components/admin/car-status";
+import { ShareCar, type ShareTexts } from "@/components/admin/share-car";
 import { AdminHeading, Panel } from "@/components/admin/parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,13 +15,25 @@ import { carName, getCar, listingPhotos, type CarDetail } from "@/lib/staff/cars
 import { getCarCosts, getSaleOptions } from "@/lib/staff/finance";
 import { can } from "@/lib/staff/roles";
 import { requireStaff } from "@/lib/staff/session";
+import { getCompose } from "@/lib/staff/social";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Car" };
 
 const size = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
 
-export default async function CarPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+/** What each platform is given to post. Taken from the social composer's captions, with a plain one to fall back on. */
+async function shareTexts(id: string, name: string, price: string | null) {
+  const link = `${siteUrl.replace(/\/$/, "")}/cars/${id}`;
+  const plain = `${name}${price ? `\n${price}` : ""}\n\nSee the photos, inspection and details:\n${link}`;
+  const compose = await getCompose(id).catch(() => null);
+  const caption = (p: string) => compose?.targets.find((t) => t.id === p)?.caption || plain;
+  const texts: ShareTexts = { facebook: caption("facebook"), instagram: caption("instagram"), olx: caption("olx"), whatsapp: caption("facebook") };
+  return { link, texts };
+}
+
+export default async function CarPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ shared?: string }> }) {
+  const [{ id }, { shared }] = await Promise.all([params, searchParams]);
   const [{ role }, car] = await Promise.all([requireStaff(), getCar(id)]);
   // Whether the car can be sold now, and its sale if it has one. Neither is needed to show the car.
   const [options, costs] = await Promise.all([can.sales(role) ? getSaleOptions().catch(() => null) : null, can.costs(role) ? getCarCosts(id).catch(() => null) : null]);
@@ -31,6 +44,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
   const step = stage({ ...car, photoCount: photos.length, inspection: car.inspection?.status ?? null });
   const edits = can.editCars(role);
   const listed = car.status === "available" || car.status === "reserved";
+  const share = can.social(role) && car.status === "available" ? await shareTexts(id, carName(car), car.askingPricePkr ? pkrFull(Number(car.askingPricePkr)) : null) : null;
 
   const tasks = [
     { done: details.length === 0, label: "Details", todo: `Add ${details.join(", ")}` },
@@ -63,9 +77,10 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
                 <Link href={`/staff/sales/${costs.sale.id}`}>Open the sale</Link>
               </Button>
             )}
+            {share && <ShareCar key={shared ?? "closed"} carId={id} name={carName(car)} link={share.link} photo={photos[0] ? mediaUrl(photos[0].path) : null} texts={share.texts} startOpen={shared === "1"} />}
             {can.social(role) && listed && (
               <Button asChild variant="outline">
-                <Link href={`/staff/social/new?car=${id}`}>Share on social media</Link>
+                <Link href={`/staff/social/new?car=${id}`}>Social media posts</Link>
               </Button>
             )}
             {sellable && (
@@ -106,7 +121,7 @@ export default async function CarPage({ params }: { params: Promise<{ id: string
                   ))}
                 </ul>
               )}
-              {edits && <CarStatusActions key={car.status} carId={id} status={car.status} ready={need.length === 0} canPublish={can.publish(role)} canDelete={can.deleteCars(role)} />}
+              {edits && <CarStatusActions key={car.status} carId={id} status={car.status} ready={need.length === 0} canPublish={can.publish(role)} canDelete={can.deleteCars(role)} canShare={can.social(role)} />}
               {edits && car.status === "draft" && !can.publish(role) && <p className="mt-3 text-sm text-slate">The owner or the general manager publishes the car when it is ready.</p>}
               {edits && listed && <p className="mt-3 text-sm text-slate">A car is marked sold when its sale is finalised under Sales.</p>}
             </Panel>

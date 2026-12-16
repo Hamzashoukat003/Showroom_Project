@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteCar, setStatus } from "@/app/staff/(portal)/inventory/actions";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,8 @@ const STEPS: Record<CarStatus, Step[]> = {
   archived: [{ to: "draft", label: "Bring back as a draft", main: true, ask: "The car returns to your stock. It is not published." }],
 };
 
-export function CarStatusActions({ carId, status, ready, canPublish, canDelete }: { carId: string; status: CarStatus; ready: boolean; canPublish: boolean; canDelete: boolean }) {
+export function CarStatusActions({ carId, status, ready, canPublish, canDelete, canShare }: { carId: string; status: CarStatus; ready: boolean; canPublish: boolean; canDelete: boolean; canShare?: boolean }) {
+  const router = useRouter();
   const { state, pending, run } = useAction();
   const [asking, setAsking] = useState<Step | null>(null);
   const steps = STEPS[status].filter((s) => (s.to === "delete" ? canDelete : s.label !== "Publish" || (canPublish && ready)));
@@ -52,7 +54,11 @@ export function CarStatusActions({ carId, status, ready, canPublish, canDelete }
             onClick={() =>
               run(
                 () => (asking.to === "delete" ? deleteCar(carId) : setStatus(carId, asking.to)),
-                () => setAsking(null),
+                (s) => {
+                  setAsking(null);
+                  // Straight after publishing, ask where else to post the car.
+                  if (!s.error && status === "draft" && asking.to === "available" && canShare) router.replace(`/staff/inventory/${carId}?shared=1`, { scroll: false });
+                },
               )
             }
           >

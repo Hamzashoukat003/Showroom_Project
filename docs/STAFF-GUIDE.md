@@ -31,6 +31,10 @@ What you see in the menu depends on your role. If a page says it is not for your
 4. Add **documents** (registration book, papers). They are private and only open for signed-in staff.
 5. When the car is ready, the owner or a general manager clicks **Publish**. It appears on the website
    within seconds. An inventory manager prepares the car and asks them to publish it.
+6. Right after publishing, a pop-up asks where else to post the car: Facebook, Instagram, WhatsApp or OLX.
+   Each button opens that platform's own website in a new tab and copies the text for you. Sign in there
+   with your own account, paste the text, and press Post yourself. Our system never asks for your Facebook,
+   Instagram or OLX password. The pop-up opens again any time from **Share this car** on the car's page.
 6. When a buyer pays a token, click **Mark as reserved**. The website shows the car as reserved.
 7. To remove a car from the website without deleting it, click **Take off the website**.
 
