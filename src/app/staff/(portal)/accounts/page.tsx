@@ -192,7 +192,7 @@ export default async function AccountsPage({ searchParams }: Props) {
             ["summary", "This summary"],
             ["owed", "Owed and advances"],
           ].map(([what, text]) => (
-            <Button key={what} asChild variant="outline">
+            <Button key={what} asChild variant="outline" className="h-auto min-h-11 max-w-full py-2 whitespace-normal">
               <a href={exportHref(what)} download>
                 <Download aria-hidden /> {text}
               </a>

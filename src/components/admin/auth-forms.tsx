@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { choosePassword, login, openEmailLink, requestReset } from "@/app/staff/actions";
 import type { FormState } from "@/lib/staff/act";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 
 const start: FormState = {};
+
+/** Opens the page an answer points to, with a full load, so it sees the new sign-in. */
+function useGo(state: FormState) {
+  useEffect(() => {
+    if (state.go) window.location.replace(state.go);
+  }, [state]);
+  return Boolean(state.go);
+}
 
 export function Message({ state }: { state: FormState }) {
   return (
@@ -25,7 +33,8 @@ const Submit = ({ pending, children }: { pending: boolean; children: string }) =
 );
 
 export function LoginForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState(login, start);
+  const [state, action, sending] = useActionState(login, start);
+  const pending = useGo(state) || sending;
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />
@@ -70,7 +79,8 @@ export function ForgotForm() {
 }
 
 export function PasswordForm() {
-  const [state, action, pending] = useActionState(choosePassword, start);
+  const [state, action, sending] = useActionState(choosePassword, start);
+  const pending = useGo(state) || sending;
   return (
     <form action={action} className="space-y-4">
       <Message state={state} />
@@ -87,7 +97,8 @@ export function PasswordForm() {
 
 /** A button, not an automatic redirect: mail scanners open links, and opening one would use it up. */
 export function ConfirmForm({ type, tokenHash }: { type: string; tokenHash: string }) {
-  const [state, action, pending] = useActionState(openEmailLink, start);
+  const [state, action, sending] = useActionState(openEmailLink, start);
+  const pending = useGo(state) || sending;
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="type" value={type} />

@@ -36,6 +36,12 @@
   html {
     scroll-padding-top: 7rem;
   }
+  /* Very wide or zoomed-out screens: everything grows with the window, so the page keeps the proportions it has at 1920. */
+  @media screen and (min-width: 1921px) {
+    html {
+      font-size: max(100%, calc(100vw / 120));
+    }
+  }
   body {
     background: var(--color-ivory);
     color: var(--color-ink);
@@ -50,6 +56,11 @@
   }
   p {
     text-wrap: pretty;
+  }
+  /* Icons without a size of their own grow with the text on very wide screens. */
+  .lucide {
+    width: 1.5rem;
+    height: 1.5rem;
   }
   button:not(:disabled),
   select,
@@ -71,7 +82,7 @@
 
 @utility shell {
   width: 100%;
-  max-width: 84rem;
+  max-width: 96rem;
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }

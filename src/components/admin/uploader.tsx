@@ -7,18 +7,21 @@ import { Field, Select } from "@/components/ui/field";
 import { MAX_FILE } from "@/lib/staff/car-fields";
 import { cn } from "@/lib/utils";
 
-const LONGEST = 2000;
+const LONGEST = 2048;
+/** Files this small go up exactly as they are. */
+const KEEP = 3.5 * 1024 * 1024;
 
 /** Shrinks a phone photo before sending, which makes uploads quick on mobile data. The server re-encodes it anyway. */
 async function shrink(file: File) {
   try {
     const bitmap = await createImageBitmap(file);
+    if (Math.max(bitmap.width, bitmap.height) <= LONGEST && file.size <= KEEP) return file;
     const scale = Math.min(1, LONGEST / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.92));
     return blob && blob.size < file.size ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
   } catch {
     return file; // Not readable here. The server decides.

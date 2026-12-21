@@ -57,7 +57,7 @@ export function AdminShell({ name, notice, children, ...nav }: NavProps & { name
   return (
     <div className="flex min-h-dvh flex-1 bg-paper print:bg-white">
       <aside className="on-dark sticky top-0 hidden h-dvh print:hidden! w-60 shrink-0 flex-col bg-ink text-ivory lg:flex">
-        <div className="flex min-h-16 items-center px-6 py-3 text-xl leading-tight font-extrabold tracking-[-0.04em]">{name}</div>
+        <div className="flex min-h-16 items-center px-4 py-3 text-lg leading-tight font-extrabold tracking-[-0.04em]">{name}</div>
         <Nav {...nav} />
       </aside>
       <div className="min-w-0 flex-1">

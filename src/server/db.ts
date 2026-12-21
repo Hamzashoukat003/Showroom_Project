@@ -1,4 +1,5 @@
 import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 /*
@@ -13,23 +14,39 @@ function getPool() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL is not set");
     const local = /@(localhost|127\.0\.0\.1)[:/]/.test(connectionString);
-    pool = new Pool({ connectionString, max: 5, ssl: local ? undefined : { rejectUnauthorized: false }, idleTimeoutMillis: 10_000 });
+    pool = new Pool({
+      connectionString,
+      max: 8,
+      ssl: local ? undefined : { rejectUnauthorized: false },
+      idleTimeoutMillis: 5_000,
+      keepAlive: true,
+      // Without these limits one dead connection makes every later request wait for ever.
+      connectionTimeoutMillis: 8_000,
+      query_timeout: 12_000,
+    });
+    // A connection dropped while idle is simply replaced. Unhandled, this event would stop the server.
+    pool.on("error", (e) => console.error("Idle database connection dropped:", e.message));
+    // Lets Vercel pause the server only after idle connections have closed.
+    attachDatabasePool(pool);
   }
   return pool;
 }
 
 async function tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await getPool().connect();
+  let broken = false;
   try {
     await c.query("begin");
     const result = await fn(c);
     await c.query("commit");
     return result;
   } catch (e) {
-    await c.query("rollback").catch(() => {});
+    await c.query("rollback").catch(() => {
+      broken = true;
+    });
     throw e;
   } finally {
-    c.release();
+    c.release(broken); // A connection that cannot roll back is thrown away, not reused.
   }
 }
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -18,6 +19,9 @@ export class StaffApiError extends Error {
 
 /** Calls the showroom API as one person. Never cached: the answer depends on who is asking. */
 export async function callAs<T>(access: string, path: string, init?: { method: string; body?: unknown }): Promise<T> {
+  // Next.js prepares staff pages in the background and drops them part way. Stop here, so that never starts
+  // database work nobody waits for: it left transactions open and blocked the next sign-in.
+  await io();
   let res: Response;
   try {
     res = await showroomRequest(path, {

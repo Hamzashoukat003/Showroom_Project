@@ -43,3 +43,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Car photos waiting to be uploaded
+/cars-upload/

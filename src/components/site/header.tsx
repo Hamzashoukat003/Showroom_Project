@@ -45,8 +45,8 @@ export function Header({ name, logo, hasFeatured, phone, chat }: { name: string;
           ))}
         </div>
       </div>
-      <div className="shell flex h-16 items-center justify-between gap-6">
-        <Link href="/" className="text-xl font-extrabold tracking-[-0.04em] text-glow">
+      <div className="shell flex h-16 items-center justify-between gap-2 sm:gap-6">
+        <Link href="/" className="min-w-0 text-xl font-extrabold tracking-[-0.04em] text-glow">
           <Brand name={name} logo={logo} />
         </Link>
         <nav aria-label="Main" className="hidden items-center lg:flex">
@@ -56,7 +56,7 @@ export function Header({ name, logo, hasFeatured, phone, chat }: { name: string;
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1 lg:ml-auto lg:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 lg:ml-auto lg:gap-2">
           {tel && (
             <a href={tel} aria-label={`Call us on ${phone}`} className="grid size-11 place-items-center rounded-md hover:bg-ivory/10 hover:text-gold xl:flex xl:w-auto xl:gap-2 xl:px-2 xl:text-sm xl:font-semibold">
               <Phone aria-hidden className="size-5" />

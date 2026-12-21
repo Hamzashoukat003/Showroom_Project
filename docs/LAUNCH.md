@@ -44,7 +44,7 @@ Settings (Project Settings, Environment Variables); the names are explained in `
 - [x] `NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SHOWROOM_MEDIA_URL`, `SHOWROOM_SLUG`.
 - [x] `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`, `IP_HASH_SALT`: random values, already set.
 - [ ] `DATABASE_URL`: Supabase, **Connect**, Transaction pooler, with the database password. Mark it Sensitive.
-- [ ] `SUPABASE_SERVICE_ROLE_KEY`: Supabase, Project Settings, API Keys, secret key. Mark it Sensitive.
+- [x] `SUPABASE_SERVICE_ROLE_KEY`: the Supabase secret key (sb_secret_...), set as Sensitive on 2026-12-17.
 - [ ] Do **not** set `STAFF_LOCAL_LOGIN`, `SUPABASE_JWT_SECRET`, `STORAGE_DRIVER`, `SOCIAL_SANDBOX` or
       `ENABLE_ADMIN_PREVIEW`.
 - [ ] Redeploy after changing settings.

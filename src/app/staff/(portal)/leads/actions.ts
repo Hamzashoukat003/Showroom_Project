@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { act, type FormState } from "@/lib/staff/act";
 import { customerSchema, type CustomerInput, fieldErrors, FOLLOW_UP_KINDS, KINDS, NOTE_KINDS, SOURCES, STATUSES } from "@/lib/staff/crm-fields";
@@ -55,7 +54,7 @@ export async function createLead(form: FormData): Promise<FormState> {
   );
   if (state.error || !made) return state;
   const { id, existingCustomer } = made;
-  redirect(`/staff/leads/${id}${existingCustomer && !customerId ? "?existing=1" : ""}`);
+  return { go: `/staff/leads/${id}${existingCustomer && !customerId ? "?existing=1" : ""}` };
 }
 
 export type LeadChange = { status?: string; lostReason?: string; assignedTo?: string | null; vehicleId?: string | null };

@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CHECK, CHECK_ITEMS, STORED_PANELS } from "@/lib/inspection";
 import { act, type FormState } from "@/lib/staff/act";
@@ -30,7 +29,7 @@ export async function saveCar(id: string | null, form: FormData): Promise<FormSt
   });
   // Already exists (chassis and so on): say it in words.
   if (state.error) return { ...state, error: state.error.startsWith("Already exists") ? "Another car already has this chassis, engine or registration number." : state.error };
-  redirect(`/staff/inventory/${saved}`);
+  return { go: `/staff/inventory/${saved}` };
 }
 
 export async function setStatus(id: string, to: CarStatus): Promise<FormState> {
@@ -54,7 +53,7 @@ export async function deleteCar(id: string): Promise<FormState> {
     return {};
   });
   if (state.error) return state;
-  redirect("/staff/inventory");
+  return { go: "/staff/inventory" };
 }
 
 function upload(form: FormData, fields: Record<string, string>) {

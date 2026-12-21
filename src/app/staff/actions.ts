@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isLive } from "@/lib/data/showroom-api";
 import { siteUrl } from "@/lib/site";
@@ -40,7 +39,7 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     return { error: denied ? "This account has no access to this showroom. Ask the owner to add you." : FAILURE.unavailable, email };
   }
   await startSession(r.value, form.get("keep") === "on");
-  redirect(safeNext(text(form, "next")));
+  return { go: safeNext(text(form, "next")) };
 }
 
 /** The caller then loads the sign-in page. */
@@ -69,7 +68,7 @@ export async function openEmailLink(_: FormState, form: FormData): Promise<FormS
   const session = authReady && !localLogin && LINK_TYPES.includes(type) && tokenHash ? await verifyEmailLink(type, tokenHash) : null;
   if (!session) return { error: "This link has expired or was already used." };
   await startSession(session, false);
-  redirect("/staff/password");
+  return { go: "/staff/password" };
 }
 
 export async function choosePassword(_: FormState, form: FormData): Promise<FormState> {
@@ -81,7 +80,7 @@ export async function choosePassword(_: FormState, form: FormData): Promise<Form
   if (localLogin) return { error: NOT_CONNECTED };
   const r = await updatePassword(access, password);
   if (!r.ok) return { error: r.reason === "invalid" ? "Your link has expired. Ask for a new one." : FAILURE[r.reason] };
-  redirect("/staff");
+  return { go: "/staff" };
 }
 
 // ── Staff and roles. The API accepts these from the owner only; nothing here relies on the page hiding a button. ──

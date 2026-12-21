@@ -325,25 +325,23 @@ export class CrmService {
         [ctx.tenant.id, id],
       );
       if (!lead.rows[0]) throw new NotFoundException('Lead not found');
-      const [activities, followUps, others] = await Promise.all([
-        c.query(
-          `select id::text, kind, body, meta, actor_id as "actorId", created_at as "createdAt"
-             from public.lead_activities where lead_id = $1 order by created_at desc, id desc`,
-          [id],
-        ),
-        c.query(
-          `select id, kind, due_at as "dueAt", note, assigned_to as "assignedTo",
-                  completed_at as "completedAt", completed_by as "completedBy", outcome
-             from public.follow_ups where lead_id = $1
-            order by completed_at is not null, due_at`,
-          [id],
-        ),
-        c.query(
-          `select id, status, source, created_at as "createdAt" from public.leads
-            where customer_id = $1 and id <> $2 order by created_at desc`,
-          [lead.rows[0].customer.id, id],
-        ),
-      ]);
+      const activities = await c.query(
+        `select id::text, kind, body, meta, actor_id as "actorId", created_at as "createdAt"
+           from public.lead_activities where lead_id = $1 order by created_at desc, id desc`,
+        [id],
+      );
+      const followUps = await c.query(
+        `select id, kind, due_at as "dueAt", note, assigned_to as "assignedTo",
+                completed_at as "completedAt", completed_by as "completedBy", outcome
+           from public.follow_ups where lead_id = $1
+          order by completed_at is not null, due_at`,
+        [id],
+      );
+      const others = await c.query(
+        `select id, status, source, created_at as "createdAt" from public.leads
+          where customer_id = $1 and id <> $2 order by created_at desc`,
+        [lead.rows[0].customer.id, id],
+      );
       return {
         ...lead.rows[0],
         activities: activities.rows as Row[],

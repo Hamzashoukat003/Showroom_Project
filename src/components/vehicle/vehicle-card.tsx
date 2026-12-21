@@ -36,13 +36,12 @@ export async function VehicleCard({ vehicle: v, priority }: { vehicle: Vehicle; 
   const place = v.city ?? (v.registeredIn && `Registered in ${v.registeredIn}`);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white">
-      <div className="relative aspect-[3/2] overflow-hidden bg-slate/15">
+      <div className="relative aspect-[4/3] overflow-hidden bg-ink">
         <CarPhoto
           src={v.images[0]}
           alt={photoAlt(v)}
           preload={priority}
-          sizes="(min-width: 1280px) 27rem, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-drive group-hover:scale-[1.03]"
+          sizes="(min-width: 1280px) 31vw, (min-width: 640px) 50vw, 100vw"
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <VehicleBadges vehicle={v} />
@@ -87,7 +86,7 @@ export async function VehicleCard({ vehicle: v, priority }: { vehicle: Vehicle; 
 export function VehicleCardSkeleton() {
   return (
     <div aria-hidden className="overflow-hidden rounded-lg bg-white">
-      <div className="skeleton aspect-[3/2] rounded-none" />
+      <div className="skeleton aspect-[4/3] rounded-none" />
       <div className="space-y-3 p-5">
         <div className="skeleton h-5 w-3/4" />
         <div className="skeleton h-6 w-1/2" />

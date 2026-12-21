@@ -280,27 +280,25 @@ export class VehiclesService {
   async get(ctx: TenantContext, id: string) {
     return this.db.asUser(ctx.userId, async (c) => {
       const v = await vehicleOr404(c, ctx, id);
-      const [images, docs, insp] = await Promise.all([
-        c.query(
-          `select id, storage_path as "path", thumb_path as "thumbPath", kind, panel, position,
-                  is_cover as "isCover", alt, size_bytes::int as "sizeBytes", width, height
-             from public.vehicle_images where vehicle_id = $1 order by position, created_at`,
-          [id],
-        ),
-        DOC_ROLES.includes(ctx.role)
-          ? c.query(
-              `select id, kind, file_name as "fileName", mime, size_bytes::int as "sizeBytes",
-                      created_at as "createdAt"
-                 from public.vehicle_documents where vehicle_id = $1 order by created_at`,
-              [id],
-            )
-          : Promise.resolve(null),
-        c.query(
-          `select id, status, approved_at as "approvedAt" from public.vehicle_inspections
-            where vehicle_id = $1 order by (status = 'draft') desc, approved_at desc limit 1`,
-          [id],
-        ),
-      ]);
+      const images = await c.query(
+        `select id, storage_path as "path", thumb_path as "thumbPath", kind, panel, position,
+                is_cover as "isCover", alt, size_bytes::int as "sizeBytes", width, height
+           from public.vehicle_images where vehicle_id = $1 order by position, created_at`,
+        [id],
+      );
+      const docs = DOC_ROLES.includes(ctx.role)
+        ? await c.query(
+            `select id, kind, file_name as "fileName", mime, size_bytes::int as "sizeBytes",
+                    created_at as "createdAt"
+               from public.vehicle_documents where vehicle_id = $1 order by created_at`,
+            [id],
+          )
+        : null;
+      const insp = await c.query(
+        `select id, status, approved_at as "approvedAt" from public.vehicle_inspections
+          where vehicle_id = $1 order by (status = 'draft') desc, approved_at desc limit 1`,
+        [id],
+      );
       return {
         ...maskVehicle(v, ctx.role),
         images: images.rows,

@@ -80,7 +80,7 @@ export default async function InspectionPage({ params }: { params: Promise<{ id:
                 return (
                   <li key={p.id} className="text-sm">
                     <a href={mediaUrl(p.path) ?? undefined} target="_blank" rel="noreferrer" className="relative block aspect-[4/3] overflow-hidden rounded-md bg-ivory">
-                      {src && <Image src={src} alt={`Open photo: ${STORED_PANELS[p.panel ?? ""] ?? "general"}`} fill sizes="12rem" className="object-cover" />}
+                      {src && <Image src={src} alt={`Open photo: ${STORED_PANELS[p.panel ?? ""] ?? "general"}`} fill sizes="16rem" className="object-contain" />}
                     </a>
                     {STORED_PANELS[p.panel ?? ""] ?? "General"}
                   </li>

@@ -75,8 +75,8 @@ export class MediaService {
       const img = () =>
         sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' }).rotate();
       display = await img()
-        .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 80 })
+        .resize({ width: 2048, height: 2048, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 90 })
         .toBuffer({ resolveWithObject: true });
       thumb = await img()
         .resize({ width: 480, height: 360, fit: 'cover' })

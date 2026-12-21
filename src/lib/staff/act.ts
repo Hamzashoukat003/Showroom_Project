@@ -3,8 +3,12 @@ import { refresh, updateTag } from "next/cache";
 import { SHOWROOM_TAG } from "@/lib/data/showroom-api";
 import { requireStaff, StaffApiError, type Staff } from "./session";
 
-/** `at` changes with every answer, so a form can tell a new result from the previous one. */
-export type FormState = { error?: string; message?: string; errors?: Record<string, string>; email?: string; password?: string; at?: number };
+/**
+ * `at` changes with every answer, so a form can tell a new result from the previous one.
+ * `go` is the staff page to open next. Use it instead of redirect(): on Vercel, Next.js streams the next page
+ * through the action's own answer, and that stream often never finished, so signing in and saving hung.
+ */
+export type FormState = { go?: string; error?: string; message?: string; errors?: Record<string, string>; email?: string; password?: string; at?: number };
 
 /**
  * Runs a change as the signed-in person, then shows the result here and on the website.

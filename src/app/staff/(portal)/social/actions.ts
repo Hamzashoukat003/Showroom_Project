@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { act, type FormState } from "@/lib/staff/act";
 import { getOverview } from "@/lib/staff/social";
@@ -70,7 +69,7 @@ export async function publishPost(input: PublishInput): Promise<FormState> {
     quiet,
   );
   if (state.error || !made) return state;
-  redirect(`/staff/social/${(made as { id: string }).id}`);
+  return { go: `/staff/social/${(made as { id: string }).id}` };
 }
 
 async function jobCall(id: string, step: "retry" | "cancel", message: string): Promise<FormState> {

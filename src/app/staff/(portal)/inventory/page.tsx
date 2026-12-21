@@ -92,7 +92,7 @@ export default async function InventoryPage({ searchParams }: Props) {
             const src = mediaUrl(v.coverThumb);
             return (
               <li key={v.id} className="relative grid grid-cols-[5.5rem_1fr] items-center gap-x-4 gap-y-1.5 p-3 hover:bg-paper lg:grid-cols-[5.5rem_2fr_9rem_9rem_8rem_8rem] lg:px-4">
-                <div className="relative row-span-4 grid aspect-[4/3] place-items-center self-start overflow-hidden rounded-sm bg-ivory text-slate lg:row-span-1">{src ? <Image src={src} alt="" fill sizes="88px" className="object-cover" /> : <CarFront aria-hidden className="size-6" />}</div>
+                <div className="relative row-span-4 grid aspect-[4/3] place-items-center self-start overflow-hidden rounded-sm bg-ivory text-slate lg:row-span-1">{src ? <Image src={src} alt="" fill sizes="10rem" className="object-contain" /> : <CarFront aria-hidden className="size-6" />}</div>
                 <div className="min-w-0">
                   <Link href={`/staff/inventory/${v.id}`} className="font-semibold after:absolute after:inset-0">
                     {carName(v)}

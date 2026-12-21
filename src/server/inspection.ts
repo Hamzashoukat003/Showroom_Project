@@ -42,24 +42,22 @@ function validEntries(
 }
 
 async function load(c: PoolClient, inspectionId: string) {
-  const [i, p, m] = await Promise.all([
-    c.query(
-      `select vi.id, vi.status, vi.notes, vi.public_summary as "publicSummary",
-              vi.created_at as "createdAt", vi.updated_at as "updatedAt", vi.approved_at as "approvedAt",
-              vi.inspected_by as "inspectedBy", vi.approved_by as "approvedBy"
-         from public.vehicle_inspections vi
-        where vi.id = $1`,
-      [inspectionId],
-    ),
-    c.query(
-      'select panel, condition as value, notes from public.vehicle_body_panels where inspection_id = $1',
-      [inspectionId],
-    ),
-    c.query(
-      'select item, result as value, notes from public.vehicle_mechanical_checks where inspection_id = $1',
-      [inspectionId],
-    ),
-  ]);
+  const i = await c.query(
+    `select vi.id, vi.status, vi.notes, vi.public_summary as "publicSummary",
+            vi.created_at as "createdAt", vi.updated_at as "updatedAt", vi.approved_at as "approvedAt",
+            vi.inspected_by as "inspectedBy", vi.approved_by as "approvedBy"
+       from public.vehicle_inspections vi
+      where vi.id = $1`,
+    [inspectionId],
+  );
+  const p = await c.query(
+    'select panel, condition as value, notes from public.vehicle_body_panels where inspection_id = $1',
+    [inspectionId],
+  );
+  const m = await c.query(
+    'select item, result as value, notes from public.vehicle_mechanical_checks where inspection_id = $1',
+    [inspectionId],
+  );
   return {
     ...i.rows[0],
     panels: Object.fromEntries(p.rows.map((r) => [r.panel, { value: r.value, notes: r.notes }])),

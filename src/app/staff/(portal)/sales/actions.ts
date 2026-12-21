@@ -1,6 +1,5 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { pkrFull } from "@/lib/format";
 import { act, type FormState } from "@/lib/staff/act";
@@ -79,7 +78,7 @@ export async function createSale(form: FormData): Promise<FormState> {
     return {};
   }, "Your role cannot record sales.");
   if (state.error || state.errors || !made) return tidy(state);
-  redirect(`/staff/sales/${(made as { id: string }).id}`);
+  return { go: `/staff/sales/${(made as { id: string }).id}` };
 }
 
 export async function updateSale(id: string, form: FormData): Promise<FormState> {

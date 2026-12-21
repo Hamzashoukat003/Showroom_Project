@@ -32,7 +32,11 @@ export function ColumnChart({ labels, series, caption, period = "Month" }: { lab
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const o = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width))));
+    const o = new ResizeObserver(([e]) => {
+      // Very wide screens use a larger base text size (globals.css). Dividing by it makes the chart grow too.
+      const zoom = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+      setW(Math.max(260, Math.round(e.contentRect.width / zoom)));
+    });
     o.observe(el);
     return () => o.disconnect();
   }, []);

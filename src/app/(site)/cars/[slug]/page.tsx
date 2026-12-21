@@ -73,7 +73,7 @@ function jsonLd(v: Vehicle) {
 function DetailSkeleton() {
   return (
     <div role="status" aria-label="Loading car" className="shell grid min-h-[calc(100svh-4rem)] content-start gap-8 pt-17 pb-20 lg:grid-cols-[1fr_23rem] lg:gap-12">
-      <div className="skeleton aspect-[3/2]" />
+      <div className="skeleton aspect-[4/3] max-h-[calc(100svh-8rem)] w-full" />
       <div className="space-y-4">
         <div className="skeleton h-9 w-3/4" />
         <div className="skeleton h-12 w-1/2" />

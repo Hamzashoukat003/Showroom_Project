@@ -32,7 +32,7 @@ export function CarPhotos({ carId, photos, canEdit }: { carId: string; photos: P
           {photos.map((p, i) => (
             <li key={p.id} className="overflow-hidden rounded-md border">
               <div className="relative aspect-[4/3] bg-ivory">
-                {p.src && <Image src={p.src} alt={`Photo ${i + 1}, ${PHOTO_KINDS[p.kind]?.toLowerCase() ?? p.kind}`} fill sizes="(min-width: 1280px) 14rem, 45vw" className="object-cover" />}
+                {p.src && <Image src={p.src} alt={`Photo ${i + 1}, ${PHOTO_KINDS[p.kind]?.toLowerCase() ?? p.kind}`} fill sizes="(min-width: 1280px) 20vw, 45vw" className="object-contain" />}
                 {p.isCover && (
                   <Badge tone="gold" className="absolute top-2 left-2">
                     Cover

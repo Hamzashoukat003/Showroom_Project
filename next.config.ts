@@ -28,7 +28,15 @@ const csp = [
 const nextConfig: NextConfig = {
   // Staff upload photos and papers through server actions. The showroom API takes 4 MB a file.
   experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
-  images: { remotePatterns: media ? [new URL(`${media}/**`)] : [], dangerouslyAllowLocalIP: local },
+  images: {
+    remotePatterns: media ? [new URL(`${media}/**`)] : [],
+    dangerouslyAllowLocalIP: local,
+    // 90 is for car photos. Stored photos are at most 2048 pixels, so wider sizes would add nothing.
+    qualities: [75, 90],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1600, 2048],
+    // A photo never changes under the same name, so resized copies can be kept for 31 days.
+    minimumCacheTTL: 2678400,
+  },
   poweredByHeader: false,
   headers: async () => [
     {

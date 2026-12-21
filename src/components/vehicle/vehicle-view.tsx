@@ -115,6 +115,7 @@ export function VehicleView({ v, site, similar }: { v: Vehicle; site: Site; simi
               <div className="rounded-lg border border-dashed border-slate/60 p-6">
                 <p className="font-bold">Not inspected yet</p>
                 <p className="mt-1 max-w-prose leading-relaxed text-ink-3">This car has no completed inspection, so we make no claims about its paint or mechanical condition. The report will appear here when it is done.</p>
+                <Link href="/inspection-process#example" className="mt-3 inline-block font-semibold underline underline-offset-4 hover:text-gold-deep">See an example report</Link>
               </div>
             )}
           </section>
