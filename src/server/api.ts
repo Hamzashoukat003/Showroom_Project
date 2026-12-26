@@ -70,6 +70,10 @@ const routes: Route[] = [
     return { userId, email: rows[0]?.email ?? null };
   } },
   { method: "GET", path: r("/tenant/me"), roles: "member", run: async ({ ctx }) => ({ tenant: ctx.tenant, role: ctx.role, branchId: ctx.branchId }) },
+  { method: "GET", path: r("/session"), roles: "member", run: async ({ ctx }) => {
+    const { rows } = await db.system<{ email: string | null }>("select email from auth.users where id = $1", [ctx.userId]);
+    return { userId: ctx.userId, email: rows[0]?.email ?? null, tenant: ctx.tenant, role: ctx.role, branchId: ctx.branchId };
+  } },
 
   // ── Staff ──
   { method: "GET", path: r("/tenant/staff"), roles: MANAGERS, run: ({ ctx }) => staff.list(ctx) },

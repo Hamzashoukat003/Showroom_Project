@@ -63,11 +63,8 @@ export const requireStaff = cache(async (): Promise<Staff> => {
   const access = await getAccess();
   if (!access) redirect("/staff/login");
   try {
-    const [ctx, me] = await Promise.all([
-      callAs<{ role: Role; tenant: { name: string } }>(access, "/tenant/me"),
-      callAs<{ userId: string; email: string | null }>(access, "/me"),
-    ]);
-    return { access, userId: me.userId, email: me.email ?? "", role: ctx.role, showroom: ctx.tenant.name };
+    const session = await callAs<{ userId: string; email: string | null; role: Role; tenant: { name: string } }>(access, "/session");
+    return { access, userId: session.userId, email: session.email ?? "", role: session.role, showroom: session.tenant.name };
   } catch (e) {
     if (e instanceof StaffApiError && e.status === 401) redirect("/staff/login?why=ended");
     // Removed from the staff while signed in, or the showroom is suspended.
